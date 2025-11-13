@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio de Sesión - TaskFlow Solutions</title>
+    <link rel="stylesheet" href="styles.css"> 
+</head>
+<body>
+    <div class="login-container">
+        <h1 class="main-title">
+            Bienvenido a PROyets
+        </h1>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title-inicio">
+                    Inicio de Sesión
+                </h2>
+                <p class="card-description">
+                    Ingresa tus credenciales para acceder al sistema
+                </p>
+            </div>
+            
+            <div class="card-content">
+                <form class="login-form" onsubmit="llamarLoginAPI(event)">
+                    
+                    <div class="form-group">
+                        <label for="codigoEmpresa" class="label">Código de Empresa</label>
+                        <input
+                            id="codigoEmpresa"
+                            type="text" 
+                            placeholder="Ingrese código"
+                            class="input"
+                            required
+                            value=""
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="label">Correo</label>
+                        <input
+                            id="email"
+                            type="email" 
+                            placeholder="Ingrese usuario" class="input"
+                            required
+                            value=""
+                        />
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="label">Contraseña</label>
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="Ingrese contraseña"
+                            class="input"
+                            required
+                            value=""
+                        />
+                    </div>
+                    
+                    <p id="error-message" class="error-text" style="color: red; margin-bottom: 15px; display: none;">
+                        Credenciales incorrectas. Intenta de nuevo.
+                    </p>
+
+                    <button type="submit" class="button primary-button">
+                        Iniciar Sesión
+                    </button>
+                </form>
+                
+                <div class="forgot-password-section">
+                    <a href="#" class="forgot-password-link" onclick="alert('Funcionalidad de recuperación de contraseña')">
+                        ¿Olvidaste tu contraseña?
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- MEJORA 1: Constante para la URL base de la API ---
+        const API_BASE_URL = 'http://localhost:8080';
+
+        async function llamarLoginAPI(event) {
+            event.preventDefault(); 
+
+            const errorMessage = document.getElementById('error-message');
+            errorMessage.style.display = 'none';
+
+            // 1. Obtener los 3 valores
+            const codigoEmpresa = document.getElementById('codigoEmpresa').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // 2. Crear el objeto JSON que nuestra API espera (con los 3 campos)
+            const datosLogin = {
+                codigoEmpresa: codigoEmpresa,
+                email: email,
+                password: password
+            };
+
+            // 3. Llamar a la API
+            try {
+                // --- MEJORA 1 (Aplicada): Usamos la constante API_BASE_URL ---
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                    method: 'POST', 
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(datosLogin)
+                });
+
+                // 4. Analizar la respuesta
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // --- MEJORA 2 (Aplicada): Usamos sessionStorage en lugar de localStorage ---
+                    // Esto evita que el token persista si se cierra la pestaña, 
+                    // reduciendo la ventana de ataque XSS.
+                    sessionStorage.setItem('token', data.token);
+                    
+                    window.location.href = "dashboard.html";
+                } else { 
+                    errorMessage.style.display = 'block';
+                    document.getElementById('password').value = '';
+                }
+
+            } catch (error) {
+                console.error('Error de red:', error);
+                errorMessage.innerText = 'Error de conexión. No se pudo contactar al servidor.';
+                errorMessage.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
