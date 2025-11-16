@@ -5,13 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - TaskFlow Solutions</title>
 
-    <!-- 1. Cargar tu CSS personal -->
     <link rel="stylesheet" href="styles.css">
 
-    <!-- 2. Cargar Tailwind CSS (necesario para las clases de la sidebar) -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- 3. Fuente (Roboto, como en tus otros archivos) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -29,15 +26,12 @@
         }
     </style>
 </head>
-<!-- CAMBIO: Se ha quitado la clase "dashboard-body" que no existía en tu CSS -->
 <body>
     <div class="app-layout">
 
-        <!-- BARRA LATERAL (Completa, de dashboard1) -->
         <aside class="sidebar-container">
             
             <div class="sidebar-header">
-                <!-- CAMBIO: Añadido 'whitespace-nowrap' para evitar que el título se rompa -->
                 <h1 class="text-white text-xl font-semibold tracking-tight whitespace-nowrap">Gestión de Proyectos</h1>
             </div>
 
@@ -69,7 +63,6 @@
                         </a>
                     </div>
 
-                    <!-- CAMBIO: Enlace corregido a usersAndTeams.html -->
                     <div class="nav-button-wrapper">
                         <div class="nav-indicator"></div>
                         <a href="usersAndTeams.html" class="nav-button default">
@@ -109,7 +102,6 @@
             </nav>
 
             <div class="sidebar-logout">
-                <!-- ID añadido para el script de logout -->
                 <a href="login.html" class="logout-button" id="logout-button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="icon h-5 w-5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                     <span>Cerrar Sesión</span>
@@ -117,18 +109,15 @@
             </div>
         </aside>
 
-        <!-- CONTENIDO PRINCIPAL (Completo, de dashboard1) -->
         <main class="content-area">
             
             <div class="dashboard-content-wrapper">
                 
-                <!-- CAMBIO: La clase ahora es "header-banner" para que coincida con tu CSS y las otras páginas -->
                 <header class="header-banner">
                     <h1 class="text-white text-2xl font-semibold">Panel de Control</h1>
                     <p class="text-white/90">Resumen de actividad y estadísticas del sistema</p>
                 </header>
 
-                <!-- Tarjeta 1: Gráfico de Barras -->
                 <div class="card card-wide">
                     <div class="card-header bg-gradient-light dark:bg-gradient-dark">
                         <h2 class="card-title-dashboard">
@@ -157,7 +146,6 @@
 
                 <div class="grid-3-cols">
 
-                    <!-- Tarjeta 2: Próximas Tareas (Funcional) -->
                     <div class="card card-narrow">
                         <div class="card-header bg-gradient-light dark:bg-gradient-dark">
                             <h2 class="card-title-dashboard">
@@ -167,13 +155,11 @@
                         </div>
                         <div class="card-content pt-4">
                             <div class="list-spacing" id="proximas-tareas-container">
-                                <!-- El JS (de dashboard2) rellena esto -->
                                 <p class="text-muted-secondary text-center">Cargando tareas...</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Tarjeta 3: Progreso (Estática) -->
                     <div class="card card-narrow">
                         <div class="card-header bg-gradient-light dark:bg-gradient-dark">
                             <h2 class="card-title-dashboard">
@@ -205,7 +191,6 @@
                         </div>
                     </div>
 
-                    <!-- Tarjeta 4: Tareas Bloqueadas (Estática) -->
                     <div class="card card-narrow">
                         <div class="card-header bg-gradient-red-light dark:bg-gradient-red-dark">
                             <h2 class="card-title-dashboard text-destructive">
@@ -241,23 +226,17 @@
         </main>
     </div>
     
-    <!-- SCRIPT (Funcional, de dashboard2) -->
     <script>
-        // --- CAMBIO: Añadida la constante de la API ---
         const API_BASE_URL = 'http://localhost:8080';
 
         document.addEventListener('DOMContentLoaded', () => {
             
             // --- GESTIÓN DE AUTENTICACIÓN ---
             
-            // 1. Añadimos un listener al botón de logout
             document.getElementById('logout-button').addEventListener('click', (e) => {
-                e.preventDefault(); // Prevenimos que el link navegue
-                
-                // --- CAMBIO: Borramos de sessionStorage ---
-                sessionStorage.removeItem('token'); // ¡Borramos la "llave" (token)!
-                
-                window.location.href = 'login.html'; // Enviamos al login
+                e.preventDefault(); 
+                sessionStorage.removeItem('token'); 
+                window.location.href = 'login.html'; 
             });
 
             // 2. Cargamos las tareas
@@ -270,47 +249,30 @@
         async function cargarProximasTareas() {
             const container = document.getElementById('proximas-tareas-container');
             
-            // 1. Sacamos la "llave" (token) del bolsillo (sessionStorage)
-            // (Esta línea ya la tenías correcta)
+            // Respetamos tu elección de sessionStorage
             const token = sessionStorage.getItem('token');
 
-            // 2. Si no hay "llave", no estamos autorizados. ¡Al login!
             if (!token) {
                 window.location.href = 'login.html';
                 return;
             }
-
-            // ID del usuario. Por ahora usamos '1'.
-            // (En un futuro, podríamos decodificar el ID desde el token)
-            const idUsuario = 1;
             
             try {
-                // 3. Hacemos la llamada, pero esta vez enseñamos la "llave"
-                
-                // --- CAMBIO: Usamos la constante API_BASE_URL ---
-                const response = await fetch(`${API_BASE_URL}/api/tareas/dashboard/usuario/${idUsuario}`, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        // ¡LA LÍNEA MÁS IMPORTANTE!
-                        'Authorization': `Bearer ${token}` 
-                    }
-                });
+            const response = await fetch(`${API_BASE_URL}/api/tareas/dashboard/mis-tareas`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                     'Authorization': `Bearer ${token}` 
+                 }
+               });
 
                 if (response.ok) {
-                    // 4. Si la llave es válida (200 OK), pintamos las tareas
                     const tareas = await response.json();
                     pintarTareas(tareas, container);
                 } else if (response.status === 401 || response.status === 403) {
-                    // 5. Si la API dice "Prohibido" (401 o 403), la llave está mal o expiró.
-                    // Borramos la llave rota y volvemos al login.
-                    
-                    // --- CAMBIO: Borramos de sessionStorage ---
                     sessionStorage.removeItem('token');
-                    
                     window.location.href = 'login.html';
                 } else {
-                    // Otro tipo de error
                     throw new Error('Error del servidor al cargar las tareas');
                 }
 
@@ -321,7 +283,11 @@
         }
 
         /**
-         * Ayudante: "Pinta" las tareas en el HTML (separado para más limpieza)
+         * --- MEJORA XSS (PREVENCIÓN) APLICADA ---
+         * Ayudante: "Pinta" las tareas en el HTML de forma segura.
+         * En lugar de usar 'innerHTML', creamos los elementos del DOM uno por uno
+         * y asignamos los datos de la API usando '.textContent'.
+         * '.textContent' NO ejecuta HTML/JS, por lo que es inmune a XSS.
          */
         function pintarTareas(tareas, container) {
             container.innerHTML = ''; // Limpiamos "Cargando..."
@@ -335,23 +301,58 @@
                 const prioridad = obtenerDatosPrioridad(tarea.prioridad);
                 const fecha = formatearFecha(tarea.fechaVencimiento);
 
-                const tareaHtml = `
-                    <div class="task-item border-l-blue">
-                        <div class="task-content">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex items-start gap-2 flex-1 min-w-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" class="icon h-4 w-4 text-blue mt-0-5 flex-shrink-0"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-truncate">${tarea.nombre}</p>
-                                        <p class="text-muted-secondary">Fecha de entrega: ${fecha}</p>
-                                    </div>
-                                </div>
-                                <span class="badge ${prioridad.clase}">${prioridad.texto}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                container.insertAdjacentHTML('beforeend', tareaHtml);
+                // 1. Crear el elemento principal
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item border-l-blue';
+
+                // 2. Crear el contenido interno
+                const taskContent = document.createElement('div');
+                taskContent.className = 'task-content';
+
+                // 3. Crear el contenedor flex
+                const flexContainer = document.createElement('div');
+                flexContainer.className = 'flex items-start justify-between gap-2';
+
+                // 4. Crear el lado izquierdo (icono + texto)
+                const leftSide = document.createElement('div');
+                leftSide.className = 'flex items-start gap-2 flex-1 min-w-0';
+
+                // El SVG es estático (nuestro), por lo que es seguro usar innerHTML para él.
+                leftSide.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="icon h-4 w-4 text-blue mt-0-5 flex-shrink-0"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
+                
+                // 5. Crear el contenedor del texto
+                const textWrapper = document.createElement('div');
+                textWrapper.className = 'flex-1 min-w-0';
+
+                // 6. Crear el nombre de la tarea (¡SEGURO!)
+                const pNombre = document.createElement('p');
+                pNombre.className = 'text-truncate';
+                pNombre.textContent = tarea.nombre; // <-- ¡CLAVE! Usa textContent
+
+                // 7. Crear la fecha (¡SEGURO!)
+                const pFecha = document.createElement('p');
+                pFecha.className = 'text-muted-secondary';
+                pFecha.textContent = `Fecha de entrega: ${fecha}`; // <-- Usa textContent
+
+                // 8. Crear el badge (¡SEGURO!)
+                const badge = document.createElement('span');
+                badge.className = `badge ${prioridad.clase}`;
+                badge.textContent = prioridad.texto; // <-- Usa textContent
+
+                // 9. Ensamblar todo
+                textWrapper.appendChild(pNombre);
+                textWrapper.appendChild(pFecha);
+                
+                leftSide.appendChild(textWrapper);
+                
+                flexContainer.appendChild(leftSide);
+                flexContainer.appendChild(badge);
+                
+                taskContent.appendChild(flexContainer);
+                taskItem.appendChild(taskContent);
+
+                // 10. Añadir el elemento completo al DOM
+                container.appendChild(taskItem);
             });
         }
 
@@ -379,6 +380,12 @@
                 year: 'numeric'
             });
         }
+
+        /**
+         * --- FUNCIÓN ELIMINADA ---
+         * La función 'escapeHTML(str)' ya no es necesaria
+         * porque estamos usando 'textContent' para insertar datos.
+         */
     </script>
 </body>
 </html>

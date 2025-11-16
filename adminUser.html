@@ -22,9 +22,78 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-        .cell-edit,
+
+        /* Por defecto, los inputs de edición están ocultos */
+        .cell-edit {
+            display: none;
+        }
+
+        /* Por defecto, los botones de VISTA están visibles (como flex) */
+        .action-buttons-view {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Por defecto, los botones de EDICIÓN están ocultos */
         .action-buttons-edit {
             display: none;
+        }
+
+        /* --- ESTADO DE EDICIÓN ('is-editing' se añade a la fila <tr>) --- */
+        
+        /* Cuando la fila está 'is-editing', OCULTAMOS la vista */
+        tr.is-editing .cell-view,
+        tr.is-editing .action-buttons-view {
+            display: none;
+        }
+
+        /* Cuando la fila está 'is-editing', MOSTRAMOS la edición */
+        tr.is-editing .cell-edit {
+            display: block;
+        }
+        tr.is-editing .action-buttons-edit {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* --- ESTILOS DEL POP-UP (TOAST) --- */
+        #toast-notification {
+            position: absolute; /* Se posiciona relativo al <main> */
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 110px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+            z-index: 1000;
+            transition: opacity 0.3s ease, transform 0.3s ease, bottom 0.3s ease;
+            pointer-events: none;
+        }
+
+        /* Estado visible */
+        #toast-notification.toast-visible {
+            opacity: 1;
+            bottom: 40px; /* Sube un poco */
+            transform: translateX(-50%);
+            pointer-events: auto;
+        }
+        /* Estado oculto */
+        #toast-notification.toast-hidden {
+            opacity: 0;
+            transform: translateX(-50%);
+        }
+
+        /* Colores según el tipo */
+        #toast-notification.toast-success {
+            background-color: #28a745; /* Verde */
+        }
+        #toast-notification.toast-info {
+            background-color: #118ac2; /* Azul */
+        }
+        #toast-notification.toast-delete {
+            background-color: #ff5252; /* Gris oscuro */
         }
     </style>
 </head>
@@ -42,7 +111,6 @@
                 
                 <div class="sidebar-nav-group">
                     
-                    <!-- Botón Inicio (ahora 'default') -->
                     <div class="nav-button-wrapper">
                         <div class="nav-indicator"></div>
                         <a href="dashboard.html" class="nav-button default">
@@ -67,7 +135,6 @@
                         </a>
                     </div>
 
-                    <!-- Botón Usuarios y Equipos (ahora 'active') -->
                     <div class="nav-button-wrapper">
                         <div class="nav-indicator active"></div>
                         <a href="usersAndTeams.html" class="nav-button active">
@@ -107,7 +174,6 @@
             </nav>
 
             <div class="sidebar-logout">
-                <!-- ID de logout correcto -->
                 <a href="login.html" class="logout-button" id="logout-button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="icon h-5 w-5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                     <span>Cerrar Sesión</span>
@@ -115,7 +181,7 @@
             </div>
         </aside>
 
-        <main class="content-area">
+        <main class="content-area" style="position: relative;">
             
             <div class="header-banner">
                 <div class="header-banner-content">
@@ -151,8 +217,7 @@
                                     <tr>
                                         <th>ID</th>
                                         <th>Nombre</th>
-                                        <th>Contraseña</th>
-                                        <th>Correo</th>
+                                        <th>Contraseña</th> <th>Correo</th>
                                         <th>Teléfono</th>
                                         <th></th>
                                     </tr>
@@ -169,11 +234,12 @@
                     </div>
                 </div>
             </div>
+            
+            <div id="toast-notification" class="toast-hidden">
+                <span id="toast-message"></span>
+            </div>
 
-        </main>
-    </div>
-
-    <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300">
+        </main> </div> <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300">
         <div class="bg-white rounded-lg shadow-xl w-full max-w-md m-4 scale-95 opacity-0 transition-all duration-300" id="modalDialog">
             <div class="p-6">
                 <h3 class="text-lg font-bold text-gray-900">¿Eliminar Usuario?</h3>
@@ -195,34 +261,37 @@
 
 
     <script>
-        const API_URL = 'http://localhost:8080/api/usuarios';
+        // MEJORA 4: URL base de la API
+        const API_BASE_URL = 'http://localhost:8080';
 
         // --- Variables Globales ---
         let deleteModal, modalDialog, confirmDeleteBtn, cancelDeleteBtn, deleteErrorMessage;
         let searchInput, userTableBody;
         let userIdToDelete = null; 
         let debounceTimer; 
+        
+        // ¡NUEVO! Variables para el Toast
+        let toastNotification, toastMessage;
+        let toastTimer;
 
         document.addEventListener('DOMContentLoaded', () => {
             
-            // --- ¡NUEVA GESTIÓN DE AUTENTICACIÓN! ---
+            // --- GESTIÓN DE AUTENTICACIÓN ---
             const token = sessionStorage.getItem('token');
 
-            // 2. Si no hay "llave", no estamos autorizados. ¡Al login!
             if (!token) {
                 window.location.href = 'login.html';
                 return;
             }
 
-            // 2. Añadimos el listener de Logout
+            // MEJORA 3 (BUG): Corregido de 'localStorage' a 'sessionStorage'
             document.getElementById('logout-button').addEventListener('click', (e) => {
                 e.preventDefault();
-                localStorage.removeItem('token');
+                sessionStorage.removeItem('token'); // <-- CORREGIDO
                 window.location.href = 'login.html';
             });
             
             // --- FIN GESTIÓN DE AUTENTICACIÓN ---
-
 
             // Referencias a elementos
             deleteModal = document.getElementById('deleteModal');
@@ -232,8 +301,12 @@
             deleteErrorMessage = document.getElementById('delete-error-message');
             searchInput = document.getElementById('searchInput');
             userTableBody = document.getElementById('user-table-body');
+            
+            // ¡NUEVO! Referencias al Toast
+            toastNotification = document.getElementById('toast-notification');
+            toastMessage = document.getElementById('toast-message');
 
-            // Cargar usuarios iniciales (ahora usará el token)
+            // Cargar usuarios iniciales
             fetchUsuarios(token);
 
             // --- Event Listeners ---
@@ -242,12 +315,12 @@
                 clearTimeout(debounceTimer);
                 const searchTerm = e.target.value;
                 debounceTimer = setTimeout(() => {
-                    fetchUsuarios(token, searchTerm); // Pasamos el token
+                    fetchUsuarios(token, searchTerm); 
                 }, 300);
             });
 
             cancelDeleteBtn.addEventListener('click', () => showModal(false));
-            confirmDeleteBtn.addEventListener('click', () => handleConfirmDelete(token)); // Pasamos el token
+            confirmDeleteBtn.addEventListener('click', () => handleConfirmDelete(token)); 
             deleteModal.addEventListener('click', (e) => {
                 if (e.target === deleteModal) showModal(false);
             });
@@ -261,7 +334,7 @@
 
                 if (button.classList.contains('edit-btn')) handleEdit(row);
                 if (button.classList.contains('cancel-btn')) handleCancel(row);
-                if (button.classList.contains('save-btn')) handleSave(row, id, token); // Pasamos el token
+                if (button.classList.contains('save-btn')) handleSave(row, id, token); 
                 if (button.classList.contains('delete-btn')) handleDelete(row, id);
             });
         });
@@ -270,22 +343,24 @@
          * Llama a la API (con token) para OBTENER/BUSCAR usuarios
          */
         async function fetchUsuarios(token, searchTerm = "") {
-            let url = API_URL;
+            let url = `${API_BASE_URL}/api/usuarios`; // URL correcta de USUARIOS
             if (searchTerm) {
                 url += `?search=${encodeURIComponent(searchTerm)}`;
             }
 
             try {
-                // ¡MODIFICADO! Añadimos el header de autorización
+                // Tu lógica de fetch con token (¡perfecta!)
                 const response = await fetch(url, {
+                    method: 'GET',
                     headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
+                        'Content-Type': 'application/json',
+                         'Authorization': `Bearer ${token}` 
+                     }
                 });
 
-                // ¡MODIFICADO! Manejamos si el token es inválido/expiró
+                // MEJORA 3 (BUG): Corregido de 'localStorage' a 'sessionStorage'
                 if (response.status === 401 || response.status === 403) {
-                    localStorage.removeItem('token');
+                    sessionStorage.removeItem('token'); // <-- CORREGIDO
                     window.location.href = 'login.html';
                     return;
                 }
@@ -302,7 +377,8 @@
         }
 
         /**
-         * "Pinta" la lista de usuarios en el <tbody> (Sin cambios)
+         * --- MEJORA 2 (FALLO XSS) Y CORRECCIÓN DE ESTILO ---
+         * "Pinta" la lista de usuarios en el <tbody> de forma segura
          */
         function pintarTabla(usuarios) {
             userTableBody.innerHTML = ''; 
@@ -313,68 +389,133 @@
             }
 
             usuarios.forEach(usuario => {
-                const rowHtml = `
-                    <tr data-id="${usuario.id}">
-                        <td class="table-cell">${usuario.id}</td>
-                        <td class="table-cell cell-nombre">
-                            <span class="cell-view">${usuario.nombreCompleto}</span>
-                            <input type="text" value="${usuario.nombreCompleto}" class="cell-edit w-full h-9 px-2 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </td>
-                        <td class="table-cell">${usuario.password}</td> <td class="table-cell cell-correo">
-                            <span class="cell-view">${usuario.email}</span>
-                            <input type="email" value="${usuario.email}" class="cell-edit w-full h-9 px-2 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </td>
-                        <td class="table-cell cell-tel">
-                            <span class="cell-view">${usuario.telefono || ''}</span>
-                            <input type="tel" value="${usuario.telefono || ''}" class="cell-edit w-full h-9 px-2 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </td>
-                        <td class="table-cell table-cell-right">
-                            <div class="action-buttons action-buttons-view">
-                                <button class="edit-btn px-3 py-1 text-sm border border-gray-300 rounded-md text-gray-700 bg-white cursor-pointer transition-colors duration-200 hover:bg-gray-100">Editar</button>
-                                <button class="delete-btn px-3 py-1 text-sm border border-red-600 rounded-md text-red-600 bg-white cursor-pointer transition-colors duration-200 hover:bg-red-600 hover:text-white">Eliminar</button>
-                            </div>
-                            <div class="action-buttons action-buttons-edit">
-                                <button class="save-btn px-3 py-1 text-sm border border-green-600 rounded-md text-green-600 bg-white cursor-pointer transition-colors duration-200 hover:bg-green-600 hover:text-white">Guardar</button>
-                                <button class="cancel-btn px-3 py-1 text-sm border border-gray-300 rounded-md text-gray-700 bg-white cursor-pointer transition-colors duration-200 hover:bg-gray-100">Cancelar</button>
-                            </div>
-                        </td>
-                    </tr>
+                const row = document.createElement('tr');
+                row.dataset.id = usuario.id;
+
+                // 1. Celda ID (Segura)
+                const cellId = document.createElement('td');
+                cellId.className = 'table-cell';
+                cellId.textContent = usuario.id;
+                row.appendChild(cellId);
+
+                // 2. Celda Nombre (Segura, con view/edit)
+                const cellNombre = document.createElement('td');
+                cellNombre.className = 'table-cell cell-nombre';
+                const spanNombre = document.createElement('span');
+                spanNombre.className = 'cell-view';
+                spanNombre.textContent = usuario.nombreCompleto;
+                const inputNombre = document.createElement('input');
+                inputNombre.type = 'text';
+                inputNombre.value = usuario.nombreCompleto;
+                inputNombre.className = 'cell-edit w-full h-9 px-2 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
+                cellNombre.appendChild(spanNombre);
+                cellNombre.appendChild(inputNombre);
+                row.appendChild(cellNombre);
+
+                // 3. Celda Contraseña (Segura, renderiza "**********")
+                const cellPassword = document.createElement('td');
+                cellPassword.className = 'table-cell';
+                cellPassword.textContent = usuario.password; // Tu DTO envía "**********"
+                row.appendChild(cellPassword);
+                
+                // 4. Celda Correo (Segura, con view/edit)
+                const cellCorreo = document.createElement('td');
+                cellCorreo.className = 'table-cell cell-correo';
+                const spanCorreo = document.createElement('span');
+                spanCorreo.className = 'cell-view';
+                spanCorreo.textContent = usuario.email;
+                const inputCorreo = document.createElement('input');
+                inputCorreo.type = 'email';
+                inputCorreo.value = usuario.email;
+                inputCorreo.className = 'cell-edit w-full h-9 px-2 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
+                cellCorreo.appendChild(spanCorreo);
+                cellCorreo.appendChild(inputCorreo);
+                row.appendChild(cellCorreo);
+
+                // 5. Celda Teléfono (Segura, con view/edit)
+                const cellTel = document.createElement('td');
+                cellTel.className = 'table-cell cell-tel';
+                const spanTel = document.createElement('span');
+                spanTel.className = 'cell-view';
+                spanTel.textContent = usuario.telefono || '';
+                const inputTel = document.createElement('input');
+                inputTel.type = 'tel';
+                inputTel.value = usuario.telefono || '';
+                inputTel.className = 'cell-edit w-full h-9 px-2 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
+                cellTel.appendChild(spanTel);
+                cellTel.appendChild(inputTel);
+                row.appendChild(cellTel);
+
+                // 6. Celda Acciones (Segura, HTML estático)
+                const cellAcciones = document.createElement('td');
+                cellAcciones.className = 'table-cell table-cell-right';
+                // (Corregido: quitado el style="" inline)
+                cellAcciones.innerHTML = `
+                    <div class="action-buttons action-buttons-view">
+                        <button class="edit-btn px-3 py-1 text-sm border border-gray-300 rounded-md text-gray-700 bg-white cursor-pointer transition-colors duration-200 hover:bg-gray-100">Editar</button>
+                        <button class="delete-btn px-3 py-1 text-sm border border-red-600 rounded-md text-red-600 bg-white cursor-pointer transition-colors duration-200 hover:bg-red-600 hover:text-white">Eliminar</button>
+                    </div>
+                    <div class="action-buttons action-buttons-edit">
+                        <button class="save-btn px-3 py-1 text-sm border border-green-600 rounded-md text-green-600 bg-white cursor-pointer transition-colors duration-200 hover:bg-green-600 hover:text-white">Guardar</button>
+                        <button class="cancel-btn px-3 py-1 text-sm border border-gray-300 rounded-md text-gray-700 bg-white cursor-pointer transition-colors duration-200 hover:bg-gray-100">Cancelar</button>
+                    </div>
                 `;
-                userTableBody.insertAdjacentHTML('beforeend', rowHtml);
+                row.appendChild(cellAcciones);
+
+                // 7. Añadir la fila completa a la tabla
+                userTableBody.appendChild(row);
             });
         }
 
-        // --- Funciones handleEdit y handleCancel (Sin cambios) ---
+        // --- Funciones handleEdit y handleCancel (Modificadas para usar clases) ---
         function handleEdit(row) {
-            row.querySelectorAll('.cell-view').forEach(el => el.style.display = 'none');
-            row.querySelectorAll('.cell-edit').forEach(el => el.style.display = 'block');
-            row.querySelector('.action-buttons-view').style.display = 'none';
-            row.querySelector('.action-buttons-edit').style.display = 'block';
+            row.classList.add('is-editing');
         }
+        
         function handleCancel(row) {
+            // Restauramos valores originales antes de ocultar
             row.querySelector('.cell-nombre .cell-edit').value = row.querySelector('.cell-nombre .cell-view').textContent;
             row.querySelector('.cell-correo .cell-edit').value = row.querySelector('.cell-correo .cell-view').textContent;
             row.querySelector('.cell-tel .cell-edit').value = row.querySelector('.cell-tel .cell-view').textContent;
             
-            row.querySelectorAll('.cell-view').forEach(el => el.style.display = 'block');
-            row.querySelectorAll('.cell-edit').forEach(el => el.style.display = 'none');
-            row.querySelector('.action-buttons-view').style.display = 'block';
-            row.querySelector('.action-buttons-edit').style.display = 'none';
+            row.classList.remove('is-editing');
         }
 
         /**
          * Llama a la API (con token) para GUARDAR los cambios
          */
         async function handleSave(row, id, token) {
+            
+            const inputNombre = row.querySelector('.cell-nombre .cell-edit');
+            const inputCorreo = row.querySelector('.cell-correo .cell-edit');
+            const inputTel = row.querySelector('.cell-tel .cell-edit');
+
+            const spanNombre = row.querySelector('.cell-nombre .cell-view');
+            const spanCorreo = row.querySelector('.cell-correo .cell-view');
+            const spanTel = row.querySelector('.cell-tel .cell-view');
+
+            // --- ¡NUEVO! Comprobar si hay cambios ---
+            const noHayCambios = 
+                inputNombre.value === spanNombre.textContent &&
+                inputCorreo.value === spanCorreo.textContent &&
+                inputTel.value === spanTel.textContent;
+
+            if (noHayCambios) {
+                showToast("No se aplicaron cambios", 'info'); // Pop-up "Info"
+                handleCancel(row); // Salir del modo edición
+                return; // No llamar a la API
+            }
+            // --- Fin de la comprobación ---
+
             const updateDTO = {
-                nombreCompleto: row.querySelector('.cell-nombre .cell-edit').value,
-                email: row.querySelector('.cell-correo .cell-edit').value,
-                telefono: row.querySelector('.cell-tel .cell-edit').value
+                nombreCompleto: inputNombre.value,
+                email: inputCorreo.value,
+                telefono: inputTel.value
             };
 
             try {
-                // ¡MODIFICADO! Añadimos headers de Auth y Content-Type
-                const response = await fetch(`${API_URL}/${id}`, {
+                // MEJORA 4: Usamos la URL base
+                const response = await fetch(`${API_BASE_URL}/api/usuarios/${id}`, {
                     method: 'PUT',
                     headers: { 
                         'Content-Type': 'application/json',
@@ -383,17 +524,20 @@
                     body: JSON.stringify(updateDTO)
                 });
 
+                // MEJORA 3 (BUG): Corregido de 'localStorage' a 'sessionStorage'
                 if (response.status === 401 || response.status === 403) {
-                     localStorage.removeItem('token');
+                     sessionStorage.removeItem('token'); // <-- CORREGIDO
                      window.location.href = 'login.html';
                      return;
                 }
 
                 if (response.ok) {
-                    row.querySelector('.cell-nombre .cell-view').textContent = updateDTO.nombreCompleto;
-                    row.querySelector('.cell-correo .cell-view').textContent = updateDTO.email;
-                    row.querySelector('.cell-tel .cell-view').textContent = updateDTO.telefono;
-                    handleCancel(row); 
+                    // Actualizamos los 'span' de vista con los nuevos valores
+                    spanNombre.textContent = updateDTO.nombreCompleto;
+                    spanCorreo.textContent = updateDTO.email;
+                    spanTel.textContent = updateDTO.telefono;
+                    handleCancel(row); // Llama a handleCancel para salir del modo edición
+                    showToast("Se ha editado correctamente la información", 'success'); // Pop-up "Éxito"
                 } else {
                     const errorMsg = await response.text();
                     alert(`Error al guardar: ${errorMsg}`);
@@ -405,7 +549,7 @@
         }
 
         /**
-         * Prepara el modal para ELIMINAR (Sin cambios)
+         * Prepara el modal para ELIMINAR
          */
         function handleDelete(row, id) {
             const nombre = row.querySelector('.cell-nombre .cell-view').textContent;
@@ -422,16 +566,17 @@
             if (!userIdToDelete) return;
 
             try {
-                // ¡MODIFICADO! Añadimos el header de autorización
-                const response = await fetch(`${API_URL}/${userIdToDelete}`, {
+                // MEJORA 4: Usamos la URL base
+                const response = await fetch(`${API_BASE_URL}/api/usuarios/${userIdToDelete}`, {
                     method: 'DELETE',
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
                 });
 
+                // MEJORA 3 (BUG): Corregido de 'localStorage' a 'sessionStorage'
                 if (response.status === 401 || response.status === 403) {
-                     localStorage.removeItem('token');
+                     sessionStorage.removeItem('token'); // <-- CORREGIDO
                      window.location.href = 'login.html';
                      return;
                 }
@@ -439,6 +584,7 @@
                 if (response.ok) {
                     document.querySelector(`tr[data-id="${userIdToDelete}"]`).remove();
                     showModal(false);
+                    showToast("El usuario se ha eliminado correctamente", 'delete'); // Pop-up "Eliminado"
                 } else {
                     const errorMsg = await response.text();
                     deleteErrorMessage.textContent = errorMsg;
@@ -470,7 +616,34 @@
                 }, 300); 
             }
         }
-    </script>
+        
+        /**
+         * ¡NUEVO! Muestra el pop-up (toast) con un mensaje y tipo
+         */
+        function showToast(message, type = 'info') {
+            // Cancelar cualquier toast anterior
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+            }
+            
+            // Asignar mensaje y clases de color
+            toastMessage.textContent = message;
+            toastNotification.className = 'toast-visible'; // Reset classes
+            
+            if (type === 'success') {
+                toastNotification.classList.add('toast-success');
+            } else if (type === 'delete') {
+                toastNotification.classList.add('toast-delete');
+            } else {
+                toastNotification.classList.add('toast-info');
+            }
 
-</body>
+            // Ocultar después de 3 segundos
+            toastTimer = setTimeout(() => {
+                toastNotification.className = 'toast-hidden';
+            }, 3000);
+        }
+
+    </script>
+    </body>
 </html>

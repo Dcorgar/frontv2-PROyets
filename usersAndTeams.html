@@ -5,18 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Usuarios y Equipos - Gestión de Proyectos</title>
     
-    <!-- 1. Cargar tu CSS personal para el layout -->
     <link rel="stylesheet" href="styles.css">
     
-    <!-- 2. Cargar Tailwind CSS para las clases de utilidad (usadas en el contenido y la sidebar) -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- 3. Fuente (Roboto, como en tu styles.css) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 
-    <!-- Estilo para los iconos (copiado de tu addUser) -->
     <style>
         .icon {
             display: inline-block;
@@ -30,13 +26,10 @@
         }
     </style>
 </head>
-<!-- Usamos la clase de tu CSS -->
 <body class="dashboard-body">
 
-    <!-- 1. Layout principal de tu styles.css -->
     <div class="app-layout">
 
-        <!-- 2. Barra lateral (Copiada de tu registrar_usuario.html) -->
         <aside class="sidebar-container">
             
             <div class="sidebar-header">
@@ -47,7 +40,6 @@
                 
                 <div class="sidebar-nav-group">
                     
-                    <!-- Botón Inicio (default) -->
                     <div class="nav-button-wrapper">
                         <div class="nav-indicator"></div>
                         <a href="dashboard.html" class="nav-button default">
@@ -72,7 +64,6 @@
                         </a>
                     </div>
 
-                    <!-- Botón Usuarios y Equipos (activo) -->
                     <div class="nav-button-wrapper">
                         <div class="nav-indicator active"></div>
                         <a href="usersAndTeams.html" class="nav-button active">
@@ -90,7 +81,6 @@
                     </div>
                 </div>
 
-                <!-- Botones extra de la barra lateral completa -->
                 <div class="sidebar-nav-group border-top">
                     <div class="nav-button-wrapper">
                         <div class="nav-indicator"></div>
@@ -112,7 +102,6 @@
                 </div>
             </nav>
             <div class="sidebar-logout">
-                <!-- ID "logout-button" incluido para tu script de tokens -->
                 <a href="login.html" class="logout-button" id="logout-button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="icon h-5 w-5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                     <span>Cerrar Sesión</span>
@@ -120,10 +109,8 @@
             </div>
         </aside>
 
-        <!-- 3. Área de contenido principal (de tu styles.css) -->
         <main class="content-area">
             
-            <!-- Encabezado azul (usando la clase de tu styles.css) -->
             <div class="header-banner">
                 <div class="header-banner-content">
                     <div>
@@ -133,20 +120,17 @@
                 </div>
             </div>
             <div class="form-card-wrapper-uye">
-            <!-- Tarjeta de opciones (usando clases de tu styles.css) -->
-                <div class="card">
+            <div class="card">
                     <div class="card-header">
                         <h2 class="card-title-uye" style="text-align: left; justify-content: flex-start;">Opciones para usuarios y equipos</h2>
                     </div>
                     
                     <div class="card-content-uye">
                         
-                        <!-- Rejilla de botones (usando clase de tu styles.css) -->
                         <div class="grid-3-cols">
                             
-                            <!-- Botón 1: Registrar (Estilado con Tailwind como te gustó) -->
                             <a href="addUser.html" 
-                            class="h-40 flex flex-col gap-3 items-center justify-center rounded-lg border border-gray-300 text-gray-700 hover:bg-[#1E3A8A] hover:text-white hover:border-[#1E3A8A] transition-colors cursor-pointer">
+                               class="h-40 flex flex-col gap-3 items-center justify-center rounded-lg border border-gray-300 text-gray-700 hover:bg-[#1E3A8A] hover:text-white hover:border-[#1E3A8A] transition-colors cursor-pointer">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
                                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="9" cy="7" r="4"></circle>
@@ -155,10 +139,9 @@
                                 </svg>
                                 <span class="text-base font-medium">Registrar Usuarios</span>
                             </a>
-        
-                            <!-- Botón 2: Administrar (Estilado con Tailwind) -->
+    
                             <a href="adminUser.html" 
-                            class="h-40 flex flex-col gap-3 items-center justify-center rounded-lg border border-gray-300 text-gray-700 hover:bg-[#1E3A8A] hover:text-white hover:border-[#1E3A8A] transition-colors cursor-pointer">
+                               class="h-40 flex flex-col gap-3 items-center justify-center rounded-lg border border-gray-300 text-gray-700 hover:bg-[#1E3A8A] hover:text-white hover:border-[#1E3A8A] transition-colors cursor-pointer">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
                                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="9" cy="7" r="4"></circle>
@@ -167,17 +150,16 @@
                                 </svg>
                                 <span class="text-base font-medium">Administrar Usuarios</span>
                             </a>
-        
-                            <!-- Botón 3: Equipos (Estilado con Tailwind) -->
+    
                             <a href="#" 
-                            class="h-40 flex flex-col gap-3 items-center justify-center rounded-lg border border-gray-300 text-gray-700 hover:bg-[#1E3A8A] hover:text-white hover:border-[#1E3A8A] transition-colors cursor-pointer">
+                               class="h-40 flex flex-col gap-3 items-center justify-center rounded-lg border border-gray-300 text-gray-700 hover:bg-[#1E3A8A] hover:text-white hover:border-[#1E3A8A] transition-colors cursor-pointer">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
                                     <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                                     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                                 </svg>
                                 <span class="text-base font-medium">Equipos de Trabajo</span>
                             </a>
-        
+    
                         </div>
                     </div>
                 </div>
@@ -185,5 +167,28 @@
         </main>
     </div>
 
-</body>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- MEJORA 1: VERIFICACIÓN DE AUTENTICACIÓN ---
+            // 1. Buscamos el token en sessionStorage
+            const token = sessionStorage.getItem('token');
+
+            // 2. Si no hay token, no está autorizado. ¡Al login!
+            if (!token) {
+                window.location.href = 'login.html';
+                return; // Detenemos la ejecución del script
+            }
+
+            // --- MEJORA 2: FUNCIONALIDAD DE LOGOUT ---
+            // 3. Añadimos el listener al botón de logout
+            document.getElementById('logout-button').addEventListener('click', (e) => {
+                e.preventDefault(); // Prevenimos la navegación normal del enlace
+                sessionStorage.removeItem('token'); // Borramos el token
+                window.location.href = 'login.html'; // Enviamos al login
+            });
+
+        });
+    </script>
+    </body>
 </html>

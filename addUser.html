@@ -5,13 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar Nuevo Usuario</title>
     
-    <!-- 1. Cargar tu CSS personal -->
     <link rel="stylesheet" href="styles.css">
-
-    <!-- 2. Cargar Tailwind CSS (necesario para las clases de la sidebar) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- 3. Fuente (Roboto, como en tus otros archivos) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -33,7 +28,6 @@
 
     <div class="app-layout">
 
-        <!-- CAMBIO: Aquí está la barra lateral COMPLETA -->
         <aside class="sidebar-container">
             
             <div class="sidebar-header">
@@ -44,7 +38,6 @@
                 
                 <div class="sidebar-nav-group">
                     
-                    <!-- Botón Inicio (default) -->
                     <div class="nav-button-wrapper">
                         <div class="nav-indicator"></div>
                         <a href="dashboard.html" class="nav-button default">
@@ -69,7 +62,6 @@
                         </a>
                     </div>
 
-                    <!-- Botón Usuarios y Equipos (activo) -->
                     <div class="nav-button-wrapper">
                         <div class="nav-indicator active"></div>
                         <a href="usersAndTeams.html" class="nav-button active">
@@ -108,7 +100,6 @@
                 </div>
             </nav>
             <div class="sidebar-logout">
-                <!-- ID "logout-button" incluido para tu script de tokens -->
                 <a href="login.html" class="logout-button" id="logout-button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="icon h-5 w-5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                     <span>Cerrar Sesión</span>
@@ -116,7 +107,6 @@
             </div>
         </aside>
 
-        <!-- El resto de tu página (main) no se ha tocado -->
         <main class="content-area">
             
             <div class="header-banner">
@@ -137,14 +127,13 @@
                     <div class="card-header">
                         <h2 class="card-title" style="text-align: left; justify-content: flex-start;">Datos del Usuario</h2>
                     </div>
-                    <!-- Esta clase .card-content-au es la que tenías en tu código -->
                     <div class="card-content-au"> 
                         
                         <form id="registrarForm" class="login-form" style="gap: 1.25rem;">
                             
                             <div class="form-group" >
                                 <label for="nombre" class="label">Nombre Completo</label>
-                                <input id="nombre" type="text" placeholder="Ingrese nombre completo" required class="input"/>
+                                <input id="nombre" type="text" placeholder="Ingrese nombre completo" required class="input" maxlength="100"/>
                             </div>
 
                             <div class="form-group">
@@ -154,12 +143,18 @@
 
                             <div class="form-group">
                                 <label for="contraseña" class="label">Contraseña</label>
-                                <input id="contraseña" type="password" placeholder="Ingrese contraseña" required class="input"/>
+                                <div class="relative">
+                                    <input id="contraseña" type="password" placeholder="Ingrese contraseña" required class="input pr-10"/> <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                                        <svg id="eye-icon-open" class="icon h-5 w-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        <svg id="eye-icon-closed" class="icon h-5 w-5 hidden" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="form-group">
                                 <label for="telefono" class="label">Número de Teléfono</label>
-                                <input id="telefono" type="tel" placeholder="698 123 456" class="input"/> </div>
+                                <input id="telefono" type="tel" placeholder="698 123 456" class="input" maxlength="15" inputmode="numeric"/>
+                            </div>
 
                             <div class="form-group">
                                 <label for="codigoEmpresa" class="label">Código de Empresa</label>
@@ -174,10 +169,10 @@
                             </div>
 
                             <div style="display: flex; flex-direction: column; gap: 0.75rem; padding-top: 1rem;">
-                                <button type="submit" class="button button-success">
+                                <button type="submit" id="submitButton" class="button button-success">
                                     Registrar Usuario
                                 </button>
-                                <button type="button" id="cancelButton" class="button button-danger-outline">
+                                <button type="button" id="cancelButton" class="button button-danger-outline hidden">
                                     Cancelar
                                 </button>
                             </div>
@@ -189,33 +184,121 @@
         </main>
     </div>
 
-    <!-- Tu script de JS original no se ha tocado -->
     <script>
+        // Constante para la URL base de la API
+        const API_BASE_URL = 'http://localhost:8080';
+
         document.addEventListener('DOMContentLoaded', () => {
+
+            // --- GESTIÓN DE AUTENTICACIÓN ---
+            
+            const token = sessionStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return; 
+            }
+            document.getElementById('logout-button').addEventListener('click', (e) => {
+                e.preventDefault(); 
+                sessionStorage.removeItem('token'); 
+                window.location.href = 'login.html'; 
+            });
+
+
+            // --- LÓGICA DEL FORMULARIO ---
+            
             const registrarForm = document.getElementById('registrarForm');
             const cancelButton = document.getElementById('cancelButton');
             const successMessage = document.getElementById('successMessage');
             const errorMessage = document.getElementById('errorMessage');
+            const submitButton = document.getElementById('submitButton');
+            
+            // --- ¡NUEVO! OBTENER TODOS LOS ELEMENTOS DEL FORMULARIO ---
+            const nombreInput = document.getElementById('nombre');
+            const correoInput = document.getElementById('correo');
+            const passwordInput = document.getElementById('contraseña');
+            const telefonoInput = document.getElementById('telefono');
+            const codigoEmpresaInput = document.getElementById('codigoEmpresa');
+            
+            // --- ¡NUEVO! OBTENER ELEMENTOS DEL BOTÓN DE OJO ---
+            const togglePasswordBtn = document.getElementById('togglePassword');
+            const eyeIconOpen = document.getElementById('eye-icon-open');
+            const eyeIconClosed = document.getElementById('eye-icon-closed');
+            
+            
+            // --- ¡NUEVO! LÓGICA PARA MOSTRAR/OCULTAR BOTÓN CANCELAR ---
+            registrarForm.addEventListener('input', () => {
+                // Comprobar si algún campo tiene texto
+                const allInputs = [nombreInput, correoInput, passwordInput, telefonoInput, codigoEmpresaInput];
+                const isAnyFieldFilled = allInputs.some(input => input.value.length > 0);
+                
+                // Mostrar u ocultar el botón "Cancelar"
+                cancelButton.classList.toggle('hidden', !isAnyFieldFilled);
+            });
+            
 
+            // --- ¡NUEVO! LÓGICA PARA EL BOTÓN DE OJO ---
+            togglePasswordBtn.addEventListener('click', () => {
+                // Cambiar el tipo de input (password <-> text)
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                // Cambiar el icono
+                eyeIconOpen.classList.toggle('hidden');
+                eyeIconClosed.classList.toggle('hidden');
+            });
+            
+            
+            // --- ¡NUEVO! LÓGICA DE VALIDACIÓN DE CAMPOS EN TIEMPO REAL ---
+
+            // 1. Teléfono (solo números)
+            telefonoInput.addEventListener('input', (e) => {
+                e.target.value = e.target.value.replace(/\D/g, ''); // \D = No-Dígito
+            });
+            
+            // 2. Nombre (solo letras, números y espacios)
+            nombreInput.addEventListener('input', (e) => {
+                // (Permití espacios, ya que es un nombre completo)
+                e.target.value = e.target.value.replace(/[^a-zA-Z0-9 ]/g, ''); 
+            });
+            
+            // 3. Correo (permite caracteres de email)
+            correoInput.addEventListener('input', (e) => {
+                // (Permití @, ., _, - que son comunes en emails)
+                e.target.value = e.target.value.replace(/[^a-zA-Z0-9@._-]/g, '');
+            });
+
+            // 4. Código Empresa (letras, números y guiones)
+            codigoEmpresaInput.addEventListener('input', (e) => {
+                // (Permití guiones, comunes en códigos)
+                e.target.value = e.target.value.replace(/[^a-zA-Z0-9-]/g, '');
+            });
+
+
+            // --- LÓGICA DE ENVÍO (SUBMIT) DEL FORMULARIO (Existente) ---
             registrarForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 
                 successMessage.classList.add('hidden');
                 errorMessage.style.display = 'none';
 
+                submitButton.disabled = true;
+                submitButton.textContent = 'Registrando...';
+                cancelButton.disabled = true;
+
                 const datosRegistro = {
-                    nombreCompleto: document.getElementById('nombre').value,
-                    email: document.getElementById('correo').value,
-                    password: document.getElementById('contraseña').value,
-                    telefono: document.getElementById('telefono').value,
-                    codigoEmpresa: document.getElementById('codigoEmpresa').value
+                    nombreCompleto: nombreInput.value,
+                    email: correoInput.value,
+                    password: passwordInput.value,
+                    telefono: telefonoInput.value,
+                    codigoEmpresa: codigoEmpresaInput.value
                 };
 
                 try {
-                    const response = await fetch('http://localhost:8080/api/auth/register', {
+                    const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json'
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}` 
                         },
                         body: JSON.stringify(datosRegistro)
                     });
@@ -223,9 +306,16 @@
                     if (response.ok) { 
                         successMessage.classList.remove('hidden');
                         registrarForm.reset();
+                        // ¡NUEVO! Ocultar botón cancelar al resetear
+                        cancelButton.classList.add('hidden'); 
                         setTimeout(() => {
                             successMessage.classList.add('hidden');
                         }, 3000);
+                    
+                    } else if (response.status === 401 || response.status === 403) {
+                        sessionStorage.removeItem('token');
+                        window.location.href = 'login.html';
+
                     } else {
                         const errorMsg = await response.text(); 
                         errorMessage.innerText = errorMsg; 
@@ -236,15 +326,29 @@
                     console.error('Error de red:', error);
                     errorMessage.innerText = 'Error de conexión. No se pudo contactar al servidor.';
                     errorMessage.style.display = 'block';
+                
+                } finally {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Registrar Usuario';
+                    cancelButton.disabled = false;
                 }
             });
 
+            // --- LÓGICA DEL BOTÓN CANCELAR (Modificada) ---
             cancelButton.addEventListener('click', () => {
                 registrarForm.reset();
                 successMessage.classList.add('hidden');
                 errorMessage.style.display = 'none';
+                
+                // ¡NUEVO! Ocultar el botón al cancelar
+                cancelButton.classList.add('hidden'); 
+                
+                // ¡NUEVO! Asegurarse de que el ojo de la contraseña se resetea
+                passwordInput.setAttribute('type', 'password');
+                eyeIconOpen.classList.remove('hidden');
+                eyeIconClosed.classList.add('hidden');
             });
         });
     </script>
-</body>
+    </body>
 </html>
